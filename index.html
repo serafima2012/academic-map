@@ -1,0 +1,278 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="referrer" content="strict-origin-when-cross-origin">
+    <title>Карта Академического</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/ol@9.2.4/ol.css">
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <header class="header" aria-label="Шапка сайта">
+        <div class="header__logo" aria-label="Логотип Академический">
+            <svg class="header__logo-svg" viewBox="0 0 1200 170" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Логотип Академический">
+                <rect x="0" y="30" width="1200" height="110" fill="#4c9a2a" />
+                <g fill="#4c9a2a">
+                    <rect x="0" y="0" width="82" height="140" />
+                    <rect x="82" y="15" width="55" height="20" />
+                    <rect x="82" y="60" width="55" height="20" />
+                    <rect x="82" y="105" width="55" height="20" />
+                </g>
+                <g fill="#ffffff">
+                    <rect x="0" y="45" width="230" height="16" />
+                    <rect x="0" y="75" width="230" height="16" />
+                    <rect x="0" y="105" width="230" height="16" />
+                </g>
+                <text
+                    class="header__logo-text"
+                    x="245"
+                    y="106"
+                    fill="#ffffff"
+                    font-size="96"
+                    font-family="'Times New Roman', Georgia, serif"
+                    font-weight="700"
+                    letter-spacing="1.5"
+                >
+                    АКАДЕМИЧЕСКИЙ
+                </text>
+            </svg>
+        </div>
+
+        <h1 class="header__title">Карта Академического</h1>
+
+        <div class="header__project">
+            <p class="header__project-text">это проект ученицы 7 класса</p>
+            <a class="header__contact-btn" href="mailto:ed41658@gmail.com">Связаться со мной</a>
+        </div>
+    </header>
+
+    <main class="page-content" aria-label="Основной контент">
+        <section class="map" aria-label="Интерактивная карта">
+            <div id="map" class="map__canvas"></div>
+            <div id="map-popup" class="map__popup map__popup--hidden">
+                <button id="map-popup-close" class="map__popup-close" type="button" aria-label="Закрыть карточку">×</button>
+                <h3 id="map-popup-title" class="map__popup-title"></h3>
+                <img id="map-popup-image" class="map__popup-image" alt="">
+                <p id="map-popup-text" class="map__popup-text"></p>
+            </div>
+        </section>
+    </main>
+
+    <script src="https://cdn.jsdelivr.net/npm/ol@9.2.4/dist/ol.js"></script>
+    <script>
+        const akademCenterLonLat = [60.516667, 56.775]; // [долгота, широта]
+        const points = [
+            {
+                title: "Школа №79",
+                description: "Школа, в которой я учусь! Открыта в 2020 году, с инженерным уклоном, поэтому здесь есть специальные профильные классы  ",
+                image: "./images/shkola79.png",
+                coords: [60.507167, 56.788727]
+            },
+            {
+                title: "Академический районный суд",
+                description: "Суд, в котором проводят судебные процессы! Открыли 19 февраля 2025 года, а полноценно работать он начал с 28 февраля 2025 года",
+                image: "./images/cyd.jpg",
+                coords: [60.509742, 56.787467]
+            },
+            {
+                title: "Администрация Академического района г. Екатеринбурга",
+                description: "Администрация, в которой проводятся все важные собрания! Открыли её 21 августа 2025 года.",
+                image: "./images/admihuctrahiz.jpg",
+                coords: [60.510245, 56.786193]
+            },
+            {
+                title: "Благовещенский храм Святых Божиих строителей",
+                description: "Храм, в котором молятся люди! Открыли 19 августа 2015 года",
+                image: "./images/hram.jpg",
+                coords: [60.509571, 56.784469]
+            },
+            {
+                title: "Первая детская поликлиника",
+                description: "Поликлиника для наших детей с района! Открыли 6 апреля 2015 года",
+                image: "./images/policlinika.jpg",
+                coords: [60.520564, 56.787125]
+            },
+            {
+                title: "Поликлиника №3",
+                description: "Поликлиника для наших взрослых! Открыли 5–6 сентября 2024 года",
+                image: "./images/policlinika3.jpg",
+                coords: [60.505638, 56.783751]
+            },
+            {
+                title: "Преображенский парк",
+                description: "Парк для прогулки с родителями, друзьями и родственниками! Открыли 18 ноября 2022 года",
+                image: "./images/park.jpg",
+                coords: [60.516295, 56.782104]
+            },
+            {
+                title: "Академический торгово-развлекательный центр",
+                description: "Торговый центр чтобы купить что-то новое, покушать с друзьями на фудкорте или посмотреть фильм в кинотеатре! Открыли  23 февраля 2016 года",
+                image: "./images/akadem.jpg",
+                coords: [60.520818, 56.793172]
+            },
+           
+            {
+                title: "Квартал Европейский",
+                description: "начали строить 2007-2009 гг",
+                image: "./images/evro.jpg",
+                coords: [60.530110, 56.783082]
+            }, 
+            {
+                title: "Квартал Близкий",
+                description: "начали строить 2018–2020 гг",
+                image: "./images/blix.jpg",
+                coords: [60.504052, 56.788463]
+            }, 
+            {
+                title: "Квартал 5",
+                description: "начали строить 2010—2012 гг",
+                image: "./images/5.jpg",
+                coords: [60.513856, 56.793725]
+            }, 
+            {
+                title: "Квартал 4",
+                description: "начали строить 2010–2011 гг",
+                image: "./images/4.jpg",
+                coords: [60.521251, 56.797642]
+            }, 
+            {
+                title: "Квартал 1",
+                description: "начали строить 2013-2016 гг ",
+                image: "./images/1.jpg",
+                coords: [60.517640, 56.786091]
+            },  
+            {
+                title: "Квартал 2",
+                description: "начали строить 2007-2009 гг",
+                image: "./images/2.jpg",
+                coords: [60.522327, 56.788982]
+            }, 
+            {
+                title: "Квартал 12",
+                description: "начали строить 2023-2025 гг",
+                image: "./images/12.jpg",
+                coords: [60.508374, 56.781217]
+            },
+            {
+                title: "Квартал 43",
+                description: "начали строить 2021-2024 гг",
+                image: "./images/43.jpg",
+                coords: [60.513512, 56.782928]
+            }, 
+            {
+                title: "Квартал 33",
+                description: "начали строить 2021-2024 гг",
+                image: "./images/33.jpg",
+                coords: [60.508073, 56.786599]
+            },
+            {
+                title: "Квартал Элевен",
+                description: "начали строить 2019-2020 гг",
+                image: "./images/11.jpg",
+                coords: [60.499386, 56.786067]
+            },
+
+        ];
+
+        const pinSvg = "data:image/svg+xml;utf8," + encodeURIComponent(
+            "<svg xmlns='http://www.w3.org/2000/svg' width='38' height='52' viewBox='0 0 38 52'>" +
+            "<path d='M19 1C9.6 1 2 8.6 2 18c0 13.8 17 32 17 32s17-18.2 17-32C36 8.6 28.4 1 19 1z' fill='#4c9a2a' stroke='white' stroke-width='2'/>" +
+            "<circle cx='19' cy='18' r='6' fill='white'/>" +
+            "</svg>"
+        );
+
+        const features = points.map((point) => {
+            const feature = new ol.Feature({
+                geometry: new ol.geom.Point(ol.proj.fromLonLat(point.coords)),
+                title: point.title,
+                description: point.description,
+                image: point.image
+            });
+
+            feature.setStyle(
+                new ol.style.Style({
+                    image: new ol.style.Icon({
+                        src: pinSvg,
+                        anchor: [0.5, 1],
+                        scale: 0.9
+                    })
+                })
+            );
+
+            return feature;
+        });
+
+        const map = new ol.Map({
+            target: "map",
+            layers: [
+                new ol.layer.Tile({
+                    source: new ol.source.OSM()
+                }),
+                new ol.layer.Vector({
+                    source: new ol.source.Vector({
+                        features
+                    })
+                })
+            ],
+            view: new ol.View({
+                center: ol.proj.fromLonLat(akademCenterLonLat),
+                zoom: 13.5
+            })
+        });
+
+        const popupEl = document.getElementById("map-popup");
+        const popupTitleEl = document.getElementById("map-popup-title");
+        const popupImageEl = document.getElementById("map-popup-image");
+        const popupTextEl = document.getElementById("map-popup-text");
+        const popupCloseEl = document.getElementById("map-popup-close");
+        const fallbackPopupImage =
+            "data:image/svg+xml;utf8," +
+            encodeURIComponent(
+                "<svg xmlns='http://www.w3.org/2000/svg' width='600' height='320' viewBox='0 0 600 320'>" +
+                "<rect width='600' height='320' fill='%23f1f1f1'/>" +
+                "<text x='50%' y='50%' dominant-baseline='middle' text-anchor='middle' font-family='Arial' font-size='24' fill='%23777777'>Картинка не найдена</text>" +
+                "</svg>"
+            );
+
+        popupImageEl.addEventListener("error", () => {
+            popupImageEl.src = fallbackPopupImage;
+        });
+
+        const overlay = new ol.Overlay({
+            element: popupEl,
+            positioning: "bottom-center",
+            offset: [0, -56],
+            stopEvent: true
+        });
+        map.addOverlay(overlay);
+
+        map.on("singleclick", (event) => {
+            const feature = map.forEachFeatureAtPixel(event.pixel, (item) => item);
+
+            if (!feature) {
+                popupEl.classList.add("map__popup--hidden");
+                overlay.setPosition(undefined);
+                return;
+            }
+
+            popupTitleEl.textContent = feature.get("title");
+            popupTextEl.textContent = feature.get("description");
+            popupImageEl.src = feature.get("image");
+            popupImageEl.alt = feature.get("title");
+            popupEl.classList.remove("map__popup--hidden");
+            overlay.setPosition(event.coordinate);
+        });
+
+        map.on("pointermove", (event) => {
+            const hit = map.hasFeatureAtPixel(event.pixel);
+            map.getTargetElement().style.cursor = hit ? "pointer" : "";
+        });
+
+        popupCloseEl.addEventListener("click", () => {
+            popupEl.classList.add("map__popup--hidden");
+            overlay.setPosition(undefined);
+        });
+    </script>
+</body>
+</html>
